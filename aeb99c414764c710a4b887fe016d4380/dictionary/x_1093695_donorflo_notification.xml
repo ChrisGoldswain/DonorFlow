@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="31bc1cc54764c710a4b887fe016d43d7" label="Notification" max_length="40" name="x_1093695_donorflo_notification" type="collection">
+        <element choice="1" label="Type" mandatory="true" max_length="40" name="type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Custom Reminder" sequence="3" value="custom_reminder"/>
+                <element inactive_on_update="false" label="Lapsed Donor" sequence="2" value="lapsed_donor"/>
+                <element inactive_on_update="false" label="Birthday" sequence="0" value="birthday"/>
+                <element inactive_on_update="false" label="Anniversary" sequence="1" value="anniversary"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Due Date" mandatory="true" max_length="40" name="due_date" type="glide_date"/>
+        <element attributes="encode_utf8=false" label="Donor" mandatory="true" max_length="32" name="donor" reference="x_1093695_donorflo_donor" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Message" mandatory="true" max_length="1000" name="message" type="string"/>
+        <element label="Acknowledged" max_length="40" name="acknowledged" type="boolean"/>
+        <index name="index">
+            <element name="donor"/>
+        </index>
+    </element>
+</database>

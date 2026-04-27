@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script/>
+        <description>DonorFlow Main Dashboard - Comprehensive donor relationship management and fundraising tracking</description>
+        <direct>true</direct>
+        <endpoint>x_1093695_donorflo_dashboard.do</endpoint>
+        <html><![CDATA[
+<html>
+  <head>
+    <title>DonorFlow Dashboard</title>
+    <meta charset="utf-8"></meta>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"></meta>
+    <!-- Initialize ServiceNow globals and UX components -->
+    <!-- @sdk:now-ux-globals -->
+    <!-- Resolved from sdk:now-ux-globals tag at NowSDK build time to support earlier Glide releases -->
+    <script>window.NOW = {};
+window.NOW.user = {};
+window.NOW.batch_glide_ajax_requests = false;
+window.NOW.isUsingPolaris = true;
+window.NOW.exclude_dark_theme = "false";
+window.g_ck = "$[gs.getSession().getSessionToken() || gs.getSessionToken()]";</script>
+    <!-- Include ServiceNow's required scripts -->
+    <g:requires name="scripts/doctype/functions_bootstrap14.js"></g:requires>
+    <g:requires name="scripts/lib/prototype.js"></g:requires>
+    <g:requires name="scripts/classes/ajax/GlideURL.js"></g:requires>
+    <g:requires name="scripts/doctype/CustomEventManager.js"></g:requires>
+    <g:requires name="scripts/classes/ajax/GlideAjax.js"></g:requires>
+    <g:requires name="scripts/classes/GlideUser.js"></g:requires>
+    <g2:client_script type="user"></g2:client_script>
+    <link rel="preload" href="/uxasset/set-cache-buster/$[UxFrameworkScriptables.getFlushTimestamp()].js" as="script"></link>
+    <g:requires name="scripts/polaris_theme_refresh_observer.js"></g:requires>
+    <link data-source-id="glide-theme" id="polarisberg_theme_variables" rel="stylesheet" href="/$uxappimmutables.do?sysparm_request_type=ux_theme$[AMP]sysparm_app_sys_id=c86a62e2c7022010099a308dc7c26022$[AMP]uxpcb=$[sn_ui.PolarisUI.getThemeVariableCssCacheKey()]"></link>
+    <script type="module" src="/uxasset/externals/@devsnc/library-uxf/index.jsdbx"></script>
+    <!-- @sdk:now-ux-globals -->
+    <!-- Dummy entry point for build system -->
+    <script src="app.js" type="module"></script>
+    <!-- React CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <style>@keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .donorflow-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .donorflow-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
+    }</style>
+  </head>
+  <body>
+    <div id="donorflow-root">
+      <div style="padding: 40px; text-align: center; font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: white;">
+        <h1 style="font-size: 3rem; margin-bottom: 20px;">]]>💝<![CDATA[ DonorFlow</h1>
+        <div style="width: 60px; height: 60px; border: 6px solid rgba(255,255,255,0.3); border-top: 6px solid white; border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto;"></div>
+        <p>Loading your donor management dashboard...</p>
+      </div>
+    </div>
+    <script>console.log('DonorFlow: Starting inline dashboard initialization...');
+    
+    // Wait for React to load, then initialize
+    function waitForReact() {
+      if (typeof React !== 'undefined' && typeof ReactDOM !== 'undefined') {
+        console.log('DonorFlow: React loaded, initializing dashboard...');
+        initializeDashboard();
+      } else {
+        console.log('DonorFlow: Waiting for React to load...');
+        setTimeout(waitForReact, 100);
+      }
+    }
+
+    function initializeDashboard() {
+      // Service helper function
+      async function fetchTableData(tableName, filters = {}) {
+        try {
+          const searchParams = new URLSearchParams(filters);
+          searchParams.set('sysparm_display_value', 'all');
+          searchParams.set('sysparm_limit', '1000');
+          
+          const response = await fetch(`/api/now/table/${tableName}?${searchParams.toString()}`, {
+            method: "GET",
+            headers: {
+              "Accept": "application/json",
+              "X-UserToken": window.g_ck
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          const { result } = await response.json();
+          return result || [];
+        } catch (error) {
+          console.error(`Error fetching ${tableName}:`, error);
+          throw error;
+        }
+      }
+
+      // Dashboard App Component
+      function DashboardApp() {
+        const [dashboardData, setDashboardData] = React.useState({
+          totalRaisedThisYear: 0,
+          totalRaisedLastYear: 0,
+          overallGoalProgress: 0,
+          activeDonors: 0,
+          lapsedDonors: 0,
+          upcomingReminders: [],
+          recentDonations: [],
+          activeCampaigns: [],
+          loading: true,
+          error: null
+        });
+
+        async function loadDashboardData() {
+          try {
+            setDashboardData(prev => ({ ...prev, loading: true, error: null }));
+            console.log('DonorFlow: Loading dashboard data...');
+
+            // Get current year dates
+            const currentYear = new Date().getFullYear();
+            const currentYearStart = `${currentYear}-01-01`;
+            const currentYearEnd = `${currentYear}-12-31`;
+            const lastYearStart = `${currentYear - 1}-01-01`;
+            const lastYearEnd = `${currentYear - 1}-12-31`;
+
+            // Fetch all data
+            const [donations, lastYearDonations, donors, notifications, campaigns] = await Promise.all([
+              fetchTableData('x_1093695_donorflo_donation', { 'date>=': currentYearStart, 'date<=': currentYearEnd }),
+              fetchTableData('x_1093695_donorflo_donation', { 'date>=': lastYearStart, 'date<=': lastYearEnd }),
+              fetchTableData('x_1093695_donorflo_donor'),
+              fetchTableData('x_1093695_donorflo_notification', { acknowledged: false }),
+              fetchTableData('x_1093695_donorflo_campaign', { status: 'active' })
+            ]);
+
+            console.log('DonorFlow: Data loaded -', { 
+              donations: donations.length, 
+              donors: donors.length, 
+              campaigns: campaigns.length 
+            });
+
+            // Calculate KPIs
+            const totalRaisedThisYear = donations.reduce((sum, d) => {
+              const amount = typeof d.amount === 'object' ? parseFloat(d.amount.display_value || 0) : parseFloat(d.amount || 0);
+              return sum + amount;
+            }, 0);
+
+            const totalRaisedLastYear = lastYearDonations.reduce((sum, d) => {
+              const amount = typeof d.amount === 'object' ? parseFloat(d.amount.display_value || 0) : parseFloat(d.amount || 0);
+              return sum + amount;
+            }, 0);
+
+            const activeDonors = donors.filter(d => {
+              const status = typeof d.status === 'object' ? d.status.value : d.status;
+              return status === 'active';
+            }).length;
+
+            const lapsedDonors = donors.filter(d => {
+              const status = typeof d.status === 'object' ? d.status.value : d.status;
+              return status === 'lapsed';
+            }).length;
+
+            const totalGivingGoals = donors.reduce((sum, d) => {
+              const goal = typeof d.giving_goal === 'object' ? parseFloat(d.giving_goal.display_value || 0) : parseFloat(d.giving_goal || 0);
+              return sum + goal;
+            }, 0);
+
+            const overallGoalProgress = totalGivingGoals > 0 ? (totalRaisedThisYear / totalGivingGoals) * 100 : 0;
+
+            console.log('DonorFlow: KPIs -', { 
+              totalRaisedThisYear: `$${totalRaisedThisYear.toLocaleString()}`, 
+              activeDonors, 
+              lapsedDonors, 
+              overallGoalProgress: `${overallGoalProgress.toFixed(1)}%`
+            });
+
+            setDashboardData({
+              totalRaisedThisYear,
+              totalRaisedLastYear,
+              overallGoalProgress,
+              activeDonors,
+              lapsedDonors,
+              upcomingReminders: notifications.slice(0, 5),
+              recentDonations: donations.slice(-10).reverse(),
+              activeCampaigns: campaigns,
+              loading: false,
+              error: null
+            });
+
+          } catch (error) {
+            console.error('DonorFlow: Error loading dashboard data:', error);
+            setDashboardData(prev => ({ 
+              ...prev, 
+              loading: false, 
+              error: 'Failed to load dashboard data: ' + error.message
+            }));
+          }
+        }
+
+        React.useEffect(() => {
+          loadDashboardData();
+        }, []);
+
+        function formatCurrency(amount) {
+          return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD'
+          }).format(amount || 0);
+        }
+
+        if (dashboardData.loading) {
+          return React.createElement('div', {
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100vh',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              color: 'white',
+              fontFamily: 'Arial, sans-serif'
+            }
+          }, [
+            React.createElement('h1', {
+              key: 'title',
+              style: { fontSize: '3rem', margin: '0 0 20px 0' }
+            }, ']]>💝<![CDATA[ DonorFlow Dashboard'),
+            React.createElement('div', {
+              key: 'spinner',
+              style: {
+                width: '60px',
+                height: '60px',
+                border: '6px solid rgba(255, 255, 255, 0.3)',
+                borderTop: '6px solid white',
+                borderRadius: '50%',
+                animation: 'spin 1s linear infinite',
+                marginBottom: '20px'
+              }
+            }),
+            React.createElement('p', { 
+              key: 'loading-text',
+              style: { fontSize: '1.2rem', opacity: '0.9' }
+            }, 'Loading your donor data from ServiceNow...')
+          ]);
+        }
+
+        if (dashboardData.error) {
+          return React.createElement('div', {
+            style: {
+              padding: '40px',
+              textAlign: 'center',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              minHeight: '100vh',
+              color: 'white',
+              fontFamily: 'Arial, sans-serif'
+            }
+          }, [
+            React.createElement('h2', { key: 'error-title' }, '⚠️ Dashboard Error'),
+            React.createElement('p', { 
+              key: 'error-message', 
+              style: { marginBottom: '20px', fontSize: '1.1rem' } 
+            }, dashboardData.error),
+            React.createElement('button', {
+              key: 'retry-button',
+              onClick: loadDashboardData,
+              style: {
+                background: 'rgba(255,255,255,0.2)',
+                color: 'white',
+                border: '2px solid white',
+                padding: '12px 24px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '1rem'
+              }
+            }, ']]>🔄<![CDATA[ Retry Loading Data')
+          ]);
+        }
+
+        const yearOverYearChange = dashboardData.totalRaisedLastYear > 0 ? 
+          ((dashboardData.totalRaisedThisYear - dashboardData.totalRaisedLastYear) / dashboardData.totalRaisedLastYear) * 100 : 
+          (dashboardData.totalRaisedThisYear > 0 ? 100 : 0);
+
+        return React.createElement('div', {
+          style: {
+            fontFamily: 'Arial, sans-serif',
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            minHeight: '100vh',
+            padding: '20px'
+          }
+        }, [
+          // Header
+          React.createElement('header', {
+            key: 'header',
+            className: 'donorflow-card',
+            style: {
+              background: 'rgba(255, 255, 255, 0.95)',
+              borderRadius: '20px',
+              padding: '40px',
+              marginBottom: '30px',
+              boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
+              textAlign: 'center'
+            }
+          }, [
+            React.createElement('h1', {
+              key: 'title',
+              style: {
+                fontSize: '4rem',
+                margin: '0 0 16px 0',
+                background: 'linear-gradient(45deg, #667eea, #764ba2)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                fontWeight: '700'
+              }
+            }, ']]>💝<![CDATA[ DonorFlow Dashboard'),
+            React.createElement('p', {
+              key: 'subtitle',
+              style: { 
+                color: '#666', 
+                margin: '0 0 20px 0', 
+                fontSize: '1.4rem',
+                fontWeight: '300'
+              }
+            }, 'Comprehensive Donor Relationship Management'),
+            React.createElement('div', {
+              key: 'date-badge',
+              style: { 
+                display: 'inline-block',
+                background: 'linear-gradient(45deg, #667eea, #764ba2)',
+                color: 'white',
+                padding: '12px 24px',
+                borderRadius: '25px',
+                fontSize: '1rem',
+                fontWeight: '500'
+              }
+            }, `Dashboard for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`)
+          ]),
+
+          // KPI Cards Grid
+          React.createElement('div', {
+            key: 'kpi-grid',
+            style: {
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: '25px',
+              marginBottom: '40px'
+            }
+          }, [
+            // Total Raised Card
+            React.createElement('div', {
+              key: 'total-raised',
+              className: 'donorflow-card',
+              style: {
+                background: 'rgba(255, 255, 255, 0.95)',
+                borderRadius: '20px',
+                padding: '35px',
+                boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+                borderLeft: '8px solid #27ae60'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'header',
+                style: { display: 'flex', alignItems: 'center', marginBottom: '20px' }
+              }, [
+                React.createElement('span', {
+                  key: 'icon',
+                  style: { fontSize: '4rem', marginRight: '20px' }
+                }, ']]>💰<![CDATA['),
+                React.createElement('div', { key: 'info' }, [
+                  React.createElement('h3', {
+                    key: 'title',
+                    style: {
+                      fontSize: '1.1rem',
+                      fontWeight: '600',
+                      color: '#666',
+                      margin: '0',
+                      textTransform: 'uppercase',
+                      letterSpacing: '1px'
+                    }
+                  }, 'Total Raised This Year'),
+                  React.createElement('p', {
+                    key: 'value',
+                    style: {
+                      fontSize: '3rem',
+                      fontWeight: '700',
+                      color: '#27ae60',
+                      margin: '8px 0 0 0',
+                      lineHeight: '1'
+                    }
+                  }, formatCurrency(dashboardData.totalRaisedThisYear))
+                ])
+              ]),
+              React.createElement('div', {
+                key: 'change',
+                style: {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px'
+                }
+              }, [
+                React.createElement('span', {
+                  key: 'indicator',
+                  style: {
+                    fontSize: '1.1rem',
+                    fontWeight: '700',
+                    padding: '8px 16px',
+                    borderRadius: '12px',
+                    background: yearOverYearChange >= 0 ? 'rgba(39, 174, 96, 0.15)' : 'rgba(231, 76, 60, 0.15)',
+                    color: yearOverYearChange >= 0 ? '#27ae60' : '#e74c3c'
+                  }
+                }, `${yearOverYearChange >= 0 ? '↗️' : '↘️'} ${Math.abs(yearOverYearChange).toFixed(1)}%`),
+                React.createElement('span', {
+                  key: 'label',
+                  style: { fontSize: '1rem', color: '#888', fontWeight: '500' }
+                }, 'vs. last year')
+              ])
+            ]),
+
+            // Goal Progress Card  
+            React.createElement('div', {
+              key: 'goal-progress',
+              className: 'donorflow-card',
+              style: {
+                background: 'rgba(255, 255, 255, 0.95)',
+                borderRadius: '20px',
+                padding: '35px',
+                boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+                borderLeft: '8px solid #3498db'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'header',
+                style: { display: 'flex', alignItems: 'center', marginBottom: '20px' }
+              }, [
+                React.createElement('span', {
+                  key: 'icon',
+                  style: { fontSize: '4rem', marginRight: '20px' }
+                }, ']]>🎯<![CDATA['),
+                React.createElement('div', { key: 'info' }, [
+                  React.createElement('h3', {
+                    key: 'title',
+                    style: {
+                      fontSize: '1.1rem',
+                      fontWeight: '600',
+                      color: '#666',
+                      margin: '0',
+                      textTransform: 'uppercase',
+                      letterSpacing: '1px'
+                    }
+                  }, 'Overall Goal Progress'),
+                  React.createElement('p', {
+                    key: 'value',
+                    style: {
+                      fontSize: '3rem',
+                      fontWeight: '700',
+                      color: '#3498db',
+                      margin: '8px 0 0 0',
+                      lineHeight: '1'
+                    }
+                  }, `${dashboardData.overallGoalProgress.toFixed(1)}%`)
+                ])
+              ]),
+              React.createElement('div', {
+                key: 'progress-container',
+                style: {
+                  background: '#e8f4fd',
+                  borderRadius: '15px',
+                  padding: '4px'
+                }
+              }, [
+                React.createElement('div', {
+                  key: 'progress-bar',
+                  style: {
+                    height: '12px',
+                    background: 'linear-gradient(90deg, #3498db, #2980b9)',
+                    borderRadius: '12px',
+                    width: `${Math.min(dashboardData.overallGoalProgress, 100)}%`,
+                    transition: 'width 0.8s ease-in-out'
+                  }
+                })
+              ])
+            ]),
+
+            // Active Donors Card
+            React.createElement('div', {
+              key: 'active-donors',
+              className: 'donorflow-card',
+              style: {
+                background: 'rgba(255, 255, 255, 0.95)',
+                borderRadius: '20px',
+                padding: '35px',
+                boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+                borderLeft: '8px solid #9b59b6'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'header',
+                style: { display: 'flex', alignItems: 'center', marginBottom: '20px' }
+              }, [
+                React.createElement('span', {
+                  key: 'icon',
+                  style: { fontSize: '4rem', marginRight: '20px' }
+                }, ']]>👥<![CDATA['),
+                React.createElement('div', { key: 'info' }, [
+                  React.createElement('h3', {
+                    key: 'title',
+                    style: {
+                      fontSize: '1.1rem',
+                      fontWeight: '600',
+                      color: '#666',
+                      margin: '0',
+                      textTransform: 'uppercase',
+                      letterSpacing: '1px'
+                    }
+                  }, 'Active Donors'),
+                  React.createElement('p', {
+                    key: 'value',
+                    style: {
+                      fontSize: '3rem',
+                      fontWeight: '700',
+                      color: '#9b59b6',
+                      margin: '8px 0 0 0',
+                      lineHeight: '1'
+                    }
+                  }, dashboardData.activeDonors.toLocaleString())
+                ])
+              ]),
+              React.createElement('p', {
+                key: 'description',
+                style: {
+                  color: '#888',
+                  margin: '0',
+                  fontSize: '1rem',
+                  fontWeight: '500'
+                }
+              }, ']]>🤝<![CDATA[ Engaged supporters contributing regularly')
+            ]),
+
+            // Lapsed Donors Card
+            React.createElement('div', {
+              key: 'lapsed-donors',
+              className: 'donorflow-card',
+              style: {
+                background: 'rgba(255, 255, 255, 0.95)',
+                borderRadius: '20px',
+                padding: '35px',
+                boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+                borderLeft: '8px solid #e74c3c'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'header',
+                style: { display: 'flex', alignItems: 'center', marginBottom: '20px' }
+              }, [
+                React.createElement('span', {
+                  key: 'icon',
+                  style: { fontSize: '4rem', marginRight: '20px' }
+                }, '⚠️'),
+                React.createElement('div', { key: 'info' }, [
+                  React.createElement('h3', {
+                    key: 'title',
+                    style: {
+                      fontSize: '1.1rem',
+                      fontWeight: '600',
+                      color: '#666',
+                      margin: '0',
+                      textTransform: 'uppercase',
+                      letterSpacing: '1px'
+                    }
+                  }, 'Lapsed Donors'),
+                  React.createElement('p', {
+                    key: 'value',
+                    style: {
+                      fontSize: '3rem',
+                      fontWeight: '700',
+                      color: '#e74c3c',
+                      margin: '8px 0 0 0',
+                      lineHeight: '1'
+                    }
+                  }, dashboardData.lapsedDonors.toLocaleString())
+                ])
+              ]),
+              React.createElement('p', {
+                key: 'description',
+                style: {
+                  color: '#888',
+                  margin: '0',
+                  fontSize: '1rem',
+                  fontWeight: '500'
+                }
+              }, ']]>📞<![CDATA[ Requiring re-engagement outreach')
+            ])
+          ]),
+
+          // Success Summary Card
+          React.createElement('div', {
+            key: 'summary-card',
+            className: 'donorflow-card',
+            style: {
+              background: 'rgba(255, 255, 255, 0.95)',
+              borderRadius: '20px',
+              padding: '40px',
+              boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+              textAlign: 'center'
+            }
+          }, [
+            React.createElement('h2', {
+              key: 'summary-title',
+              style: { 
+                margin: '0 0 30px 0', 
+                color: '#333',
+                fontSize: '2.2rem',
+                fontWeight: '600'
+              }
+            }, ']]>🏆<![CDATA[ Dashboard Overview'),
+            React.createElement('div', {
+              key: 'stats-grid',
+              style: {
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: '30px',
+                marginBottom: '30px'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'campaigns-stat',
+                style: { 
+                  padding: '20px',
+                  background: 'linear-gradient(135deg, #667eea20, #764ba220)',
+                  borderRadius: '15px'
+                }
+              }, [
+                React.createElement('div', {
+                  key: 'number',
+                  style: { 
+                    fontSize: '3rem', 
+                    fontWeight: 'bold', 
+                    color: '#667eea',
+                    margin: '0 0 10px 0'
+                  }
+                }, dashboardData.activeCampaigns.length),
+                React.createElement('div', {
+                  key: 'label',
+                  style: { color: '#666', fontSize: '1.2rem', fontWeight: '600' }
+                }, 'Active Campaigns')
+              ]),
+              React.createElement('div', {
+                key: 'reminders-stat',
+                style: { 
+                  padding: '20px',
+                  background: 'linear-gradient(135deg, #e74c3c20, #c0392b20)',
+                  borderRadius: '15px'
+                }
+              }, [
+                React.createElement('div', {
+                  key: 'number',
+                  style: { 
+                    fontSize: '3rem', 
+                    fontWeight: 'bold', 
+                    color: '#e74c3c',
+                    margin: '0 0 10px 0'
+                  }
+                }, dashboardData.upcomingReminders.length),
+                React.createElement('div', {
+                  key: 'label',
+                  style: { color: '#666', fontSize: '1.2rem', fontWeight: '600' }
+                }, 'Pending Reminders')
+              ]),
+              React.createElement('div', {
+                key: 'donations-stat',
+                style: { 
+                  padding: '20px',
+                  background: 'linear-gradient(135deg, #27ae6020, #2ecc7120)',
+                  borderRadius: '15px'
+                }
+              }, [
+                React.createElement('div', {
+                  key: 'number',
+                  style: { 
+                    fontSize: '3rem', 
+                    fontWeight: 'bold', 
+                    color: '#27ae60',
+                    margin: '0 0 10px 0'
+                  }
+                }, dashboardData.recentDonations.length),
+                React.createElement('div', {
+                  key: 'label',
+                  style: { color: '#666', fontSize: '1.2rem', fontWeight: '600' }
+                }, 'Recent Donations')
+              ])
+            ]),
+            React.createElement('div', {
+              key: 'success-banner',
+              style: {
+                background: 'linear-gradient(135deg, #27ae60, #2ecc71)',
+                color: 'white',
+                padding: '20px 30px',
+                borderRadius: '15px',
+                fontSize: '1.2rem',
+                fontWeight: '600'
+              }
+            }, ']]>🎉<![CDATA[ DonorFlow Dashboard Successfully Connected to ServiceNow!')
+          ])
+        ]);
+      }
+
+      // Render the application
+      const root = ReactDOM.createRoot(document.getElementById('donorflow-root'));
+      root.render(React.createElement(DashboardApp));
+      
+      console.log('DonorFlow: Dashboard rendered successfully!');
+    }
+
+    // Start the initialization process
+    waitForReact();</script>
+  </body>
+</html>]]></html>
+        <name>dashboard</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-27 14:23:08</sys_created_on>
+        <sys_id>5443dfda810f4ec1ac568f28dd990b24</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>dashboard</sys_name>
+        <sys_package display_value="Donorflow Do" source="x_1093695_donorflo">aeb99c414764c710a4b887fe016d4380</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Donorflow Do">aeb99c414764c710a4b887fe016d4380</sys_scope>
+        <sys_update_name>sys_ui_page_5443dfda810f4ec1ac568f28dd990b24</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-27 14:23:08</sys_updated_on>
+    </sys_ui_page>
+</record_update>

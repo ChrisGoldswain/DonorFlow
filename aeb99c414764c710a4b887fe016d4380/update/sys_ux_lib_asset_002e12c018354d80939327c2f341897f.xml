@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ux_lib_asset">
+    <sys_ux_lib_asset action="INSERT_OR_UPDATE">
+        <bundled_asset>false</bundled_asset>
+        <category>source_map</category>
+        <checksum>db346a613f14a5f6f919fee2f0eec0f4</checksum>
+        <config_option/>
+        <content>{"version":3,"file":"app.jsdbx","sources":["../../src/client/app.js"],"sourcesContent":["// Dummy entry point - all logic is inline in HTML\nconsole.log('DonorFlow: Entry point loaded (logic is inline in HTML)');"],"names":["console","log"],"mappings":"wCACAA,CAAAA,CAAAA,CAAAA,CAAAA,CAAAA,CAAAA,CAAAA,CAAQC,GAAG,CAAC,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA,CAAA"}</content>
+        <content_meta/>
+        <dependencies/>
+        <es_module>false</es_module>
+        <is_attachment>false</is_attachment>
+        <mime_type>application/json</mime_type>
+        <name>x_1093695_donorflo/app.js.map</name>
+        <sys_class_name>sys_ux_lib_asset</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-27 14:52:47</sys_created_on>
+        <sys_id>002e12c018354d80939327c2f341897f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1093695_donorflo/app.js.map</sys_name>
+        <sys_package display_value="Donorflow Do" source="x_1093695_donorflo">aeb99c414764c710a4b887fe016d4380</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Donorflow Do">aeb99c414764c710a4b887fe016d4380</sys_scope>
+        <sys_update_name>sys_ux_lib_asset_002e12c018354d80939327c2f341897f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-27 14:52:47</sys_updated_on>
+    </sys_ux_lib_asset>
+</record_update>
