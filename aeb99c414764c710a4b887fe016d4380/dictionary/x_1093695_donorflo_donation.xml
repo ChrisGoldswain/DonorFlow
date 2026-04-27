@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="12bc9cc54764c710a4b887fe016d4312" label="Donation" max_length="40" name="x_1093695_donorflo_donation" type="collection">
+        <element label="Amount" mandatory="true" max_length="20" name="amount" type="decimal"/>
+        <element choice="1" label="Payment Method" max_length="40" name="payment_method" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Other" sequence="4" value="other"/>
+                <element inactive_on_update="false" label="Cash" sequence="2" value="cash"/>
+                <element inactive_on_update="false" label="Credit Card" sequence="1" value="credit_card"/>
+                <element inactive_on_update="false" label="Bank Transfer" sequence="0" value="bank_transfer"/>
+                <element inactive_on_update="false" label="Online Portal" sequence="3" value="online_portal"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" default="javascript:gs.nowNoTZ()" label="Date" mandatory="true" max_length="40" name="date" type="glide_date"/>
+        <element attributes="edge_encryption_enabled=true" label="Notes" max_length="1000" name="notes" type="string"/>
+        <element choice="1" default="one_time" label="Type" max_length="40" name="type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Annual" sequence="2" value="annual"/>
+                <element inactive_on_update="false" label="Campaign" sequence="3" value="campaign"/>
+                <element inactive_on_update="false" label="One-time" sequence="0" value="one_time"/>
+                <element inactive_on_update="false" label="Monthly" sequence="1" value="monthly"/>
+            </choice>
+        </element>
+        <element label="Receipt Sent" max_length="40" name="receipt_sent" type="boolean"/>
+        <element attributes="encode_utf8=false" label="Donor" mandatory="true" max_length="32" name="donor" reference="x_1093695_donorflo_donor" type="reference"/>
+        <element attributes="encode_utf8=false" label="Campaign" max_length="32" name="campaign" reference="x_1093695_donorflo_campaign" type="reference"/>
+        <index name="index">
+            <element name="campaign"/>
+        </index>
+        <index name="index2">
+            <element name="donor"/>
+        </index>
+    </element>
+</database>

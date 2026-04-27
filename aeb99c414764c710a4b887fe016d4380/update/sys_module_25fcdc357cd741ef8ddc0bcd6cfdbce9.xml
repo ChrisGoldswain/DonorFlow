@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:7e50cf8e-8dc1-4a24-bcd5-0e872f715acc",
+  "metadata": {
+    "timestamp": "2026-04-27T14:52:36.043Z",
+    "tools": {
+      "components": [
+        {
+          "type": "library",
+          "name": "sdk-build-plugins",
+          "group": "@servicenow",
+          "version": "4.6.0",
+          "author": "ServiceNow"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "x-1093695-donorflow-do",
+      "version": "1.0.0",
+      "bom-ref": "pkg:servicenow/x-1093695-donorflow-do@1.0.0?sys_scope_id=aeb99c414764c710a4b887fe016d4380",
+      "description": "[BUILD AGENT GENERATED]:  A comprehensive donor relationship management and fundraising tracking application for NGOs and individuals who rely on donor support. Tracks donations, manages donor relationships, runs campaigns, and automates donor communications within ServiceNow.",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNLICENSED"
+          }
+        }
+      ],
+      "purl": "pkg:servicenow/x-1093695-donorflow-do@1.0.0?sys_scope_id=aeb99c414764c710a4b887fe016d4380"
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:servicenow/x-1093695-donorflow-do@1.0.0?sys_scope_id=aeb99c414764c710a4b887fe016d4380"
+    }
+  ]
+}]]></content>
+        <external_source>false</external_source>
+        <path>x_1093695_donorflo/x-1093695-donorflow-do/1.0.0/bom.json</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-27 14:23:08</sys_created_on>
+        <sys_id>25fcdc357cd741ef8ddc0bcd6cfdbce9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1093695_donorflo/x-1093695-donorflow-do/1.0.0/bom.json</sys_name>
+        <sys_package display_value="Donorflow Do" source="x_1093695_donorflo">aeb99c414764c710a4b887fe016d4380</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Donorflow Do">aeb99c414764c710a4b887fe016d4380</sys_scope>
+        <sys_update_name>sys_module_25fcdc357cd741ef8ddc0bcd6cfdbce9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-27 14:23:08</sys_updated_on>
+    </sys_module>
+</record_update>

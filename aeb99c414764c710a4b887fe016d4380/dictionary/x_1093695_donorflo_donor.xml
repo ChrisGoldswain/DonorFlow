@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="8ebc5cc54764c710a4b887fe016d43c2" label="Donor" max_length="40" name="x_1093695_donorflo_donor" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Last Donation Date" max_length="40" name="last_donation_date" read_only="true" type="glide_date"/>
+        <element attributes="edge_encryption_enabled=true" label="Organization" max_length="100" name="organization" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Relationship Anniversary" max_length="40" name="relationship_anniversary" type="glide_date"/>
+        <element label="Annual Giving Goal" max_length="20" name="giving_goal" type="decimal"/>
+        <element attributes="encode_utf8=false" label="Assigned To" max_length="32" name="assigned_to" reference="sys_user" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" display="true" label="Full Name" mandatory="true" max_length="100" name="name" type="string"/>
+        <element choice="1" label="Type" max_length="40" name="type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Foundation" sequence="2" value="foundation"/>
+                <element inactive_on_update="false" label="Corporate" sequence="1" value="corporate"/>
+                <element inactive_on_update="false" label="Individual" sequence="0" value="individual"/>
+            </choice>
+        </element>
+        <element choice="1" default="lead" label="Status" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Active" sequence="0" value="active"/>
+                <element inactive_on_update="false" label="Lead" sequence="2" value="lead"/>
+                <element inactive_on_update="false" label="Lapsed" sequence="1" value="lapsed"/>
+                <element inactive_on_update="false" label="Major Donor" sequence="3" value="major_donor"/>
+            </choice>
+        </element>
+        <element default="0" label="Total Given This Year" max_length="20" name="total_given_this_year" read_only="true" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Notes" max_length="8000" name="notes" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Email" max_length="100" name="email" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Phone Number" max_length="40" name="phone" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Birthday" max_length="40" name="birthday" type="glide_date"/>
+        <element default="0" label="Total Given All Time" max_length="20" name="total_given_all_time" read_only="true" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Tags" max_length="500" name="tags" type="string"/>
+        <index name="index">
+            <element name="assigned_to"/>
+        </index>
+    </element>
+</database>

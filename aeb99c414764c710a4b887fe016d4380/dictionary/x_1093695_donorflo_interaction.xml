@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="86bc5cc54764c710a4b887fe016d4384" label="Interaction" max_length="40" name="x_1093695_donorflo_interaction" type="collection">
+        <element attributes="encode_utf8=false" default="javascript:gs.getUserID()" label="Logged By" max_length="32" name="logged_by" reference="sys_user" type="reference"/>
+        <element attributes="encode_utf8=false" label="Donor" mandatory="true" max_length="32" name="donor" reference="x_1093695_donorflo_donor" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" default="javascript:gs.nowDateTime()" label="Date" mandatory="true" max_length="40" name="date" type="glide_date_time"/>
+        <element choice="1" label="Type" mandatory="true" max_length="40" name="type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Email Sent" sequence="0" value="email_sent"/>
+                <element inactive_on_update="false" label="Thank You Note" sequence="3" value="thank_you_note"/>
+                <element inactive_on_update="false" label="Meeting" sequence="2" value="meeting"/>
+                <element inactive_on_update="false" label="Call" sequence="1" value="call"/>
+                <element inactive_on_update="false" label="Other" sequence="4" value="other"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Summary" mandatory="true" max_length="2000" name="summary" type="string"/>
+        <index name="index">
+            <element name="donor"/>
+        </index>
+        <index name="index2">
+            <element name="logged_by"/>
+        </index>
+    </element>
+</database>

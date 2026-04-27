@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="75bc5cc54764c710a4b887fe016d434b" label="Campaign" max_length="40" name="x_1093695_donorflo_campaign" type="collection">
+        <element label="Automated Email Sequence" max_length="40" name="automated_email_sequence" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" display="true" label="Campaign Name" mandatory="true" max_length="100" name="name" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Start Date" mandatory="true" max_length="40" name="start_date" type="glide_date"/>
+        <element attributes="edge_encryption_enabled=true" label="Description" max_length="4000" name="description" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="End Date" mandatory="true" max_length="40" name="end_date" type="glide_date"/>
+        <element choice="1" default="draft" label="Status" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Completed" sequence="2" value="completed"/>
+                <element inactive_on_update="false" label="Active" sequence="1" value="active"/>
+                <element inactive_on_update="false" label="Draft" sequence="0" value="draft"/>
+                <element inactive_on_update="false" label="Cancelled" sequence="3" value="cancelled"/>
+            </choice>
+        </element>
+        <element label="Goal Amount" mandatory="true" max_length="20" name="goal_amount" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Image URL" max_length="500" name="image_url" type="string"/>
+        <element default="0" label="Total Raised" max_length="20" name="total_raised" read_only="true" type="decimal"/>
+    </element>
+</database>
